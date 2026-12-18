@@ -1,7 +1,22 @@
 # luobo-tts
 
 萝卜的自托管 TTS 服务：给 Chain Captain 上的萝卜固件当嗓子。
-sherpa-onnx Matcha（zh-en）常驻内存合成，HTTP 出 MP3 流。
+默认后端火山豆包语音合成 2.0（小何 2.0，真流式透传），
+sherpa-onnx Matcha（zh-en）常驻内存作整单回退，HTTP 出 MP3 流。
+
+## 后端
+
+`TTS_BACKEND` 环境变量选后端，默认 `volc`：
+
+- `volc` — 豆包 seed-tts-2.0，音色 `VOLC_SPEAKER`
+  （默认 `zh_female_xiaohe_uranus_bigtts` 小何 2.0），语速系数
+  `VOLC_SPEED_FACTOR` 默认 0.9。逐块透传，首字节约 0.6 秒；
+  首块音频出来之前任何失败（连接、非 200、流错误码、
+  `VOLC_FIRST_BYTE_TIMEOUT` 秒无块）整单回退 Matcha，
+  板子永远有声。API Key 从 `VOLC_ENV_FILE`（默认
+  `~/tts-test/volc.env`，600）读，不在本仓库。
+- `matcha` — 本地 Matcha 合成，也是回退后端；整包合成完再答，
+  ≤512 KB 带 Content-Length，超过 chunked 流式。
 
 ## 接口
 
